@@ -1,0 +1,96 @@
+# stock-factor-lab configuration
+# Every experiment reads its dates, universe, costs, and parameters from here
+# so results are reproducible and logged consistently in RESULTS.md.
+
+paths:
+  raw_data_dir: "data/raw"
+  processed_data_dir: "data/processed"
+  reports_dir: "reports"
+
+data:
+  # Download starts 13+ months before in_sample_start so 12-1 momentum
+  # has a full lookback window on the first rebalance date in 2005.
+  download_start: "2003-11-01"
+  download_end: null  # null = through the most recent trading day available
+  # Maximum consecutive missing trading days to forward-fill inside an ETF's
+  # active history (handles single-day Yahoo gaps without fabricating history).
+  # Never back-filled before an ETF's inception date.
+  max_ffill_days: 3
+
+splits:
+  # Strict chronological splits to prevent data-snooping / overfitting.
+  in_sample:
+    start: "2005-01-01"
+    end: "2018-12-31"
+  validation:
+    start: "2019-01-01"
+    end: "2021-12-31"
+  holdout:
+    start: "2022-01-01"
+    end: null  # through latest available date; NEVER run until explicitly requested
+
+walk_forward:
+  # Rolling evaluation windows across non-holdout data (and later full data).
+  # Each window evaluates out-of-sample over `test_years` after `train_years`.
+  train_years: 5
+  test_years: 1
+  step_years: 1
+
+universe:
+  active: "etf_v1"
+  benchmark: "SPY"
+
+  etf_v1:
+    asset_type: "etf"
+    description: "30 liquid ETFs spanning US sectors, international equities, bonds, and commodities."
+    # Grouped by asset class so we can later inspect equity-only vs cross-asset effects.
+    tickers:
+      # US Equity Sectors (10)
+      XLB: "US Sector - Materials"
+      XLE: "US Sector - Energy"
+      XLF: "US Sector - Financials"
+      XLI: "US Sector - Industrials"
+      XLK: "US Sector - Technology"
+      XLP: "US Sector - Consumer Staples"
+      XLU: "US Sector - Utilities"
+      XLV: "US Sector - Health Care"
+      XLY: "US Sector - Consumer Discretionary"
+      IYR: "US Sector - Real Estate"
+      # International Equities (10)
+      EFA: "Intl Equity - Developed ex-US"
+      EEM: "Intl Equity - Emerging Markets"
+      EWJ: "Intl Equity - Japan"
+      EWG: "Intl Equity - Germany"
+      EWU: "Intl Equity - United Kingdom"
+      EWC: "Intl Equity - Canada"
+      EWA: "Intl Equity - Australia"
+      EWZ: "Intl Equity - Brazil"
+      EWY: "Intl Equity - South Korea"
+      EWT: "Intl Equity - Taiwan"
+      # Fixed Income / Bonds (6)
+      SHY: "Bonds - US Treasury 1-3Y"
+      IEF: "Bonds - US Treasury 7-10Y"
+      TLT: "Bonds - US Treasury 20+Y"
+      TIP: "Bonds - US TIPS"
+      LQD: "Bonds - Investment Grade Corporate"
+      HYG: "Bonds - High Yield Corporate"
+      # Commodities (4)
+      GLD: "Commodities - Gold"
+      SLV: "Commodities - Silver"
+      DBC: "Commodities - Broad Basket"
+      USO: "Commodities - Crude Oil"
+
+costs_bps_per_side:
+  # One-way transaction cost in basis points (10 bps = 0.10% per side traded).
+  etf: 10.0
+  stock: 20.0
+
+factors:
+  momentum_12_1:
+    lookback_months: 12
+    skip_months: 1
+    rebalance_freq: "ME"  # Month-end trading day
+    top_quantile: 0.3333333333
+    bottom_quantile: 0.3333333333
+    weighting: "equal"
+    max_variants_budget: 10

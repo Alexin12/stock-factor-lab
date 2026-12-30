@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Cached market data (regenerated via `python -m src.data`)
+data/raw/*.parquet
+data/processed/*.parquet
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
